@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Build-Artefakte (PyInstaller)
+build/
+dist/
+*.dmg
+
+# Konfiguration mit API-Key (liegt zur Laufzeit im User-Verzeichnis,
+# hier nur zur Sicherheit)
+config.json
+.env
+
+# macOS
+.DS_Store

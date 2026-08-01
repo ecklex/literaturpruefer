@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Literaturprüfer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --ink: #1a1814;
+        --ink-2: #4a4743;
+        --ink-3: #8a8784;
+        --paper: #f7f4ef;
+        --paper-2: #ede9e2;
+        --paper-3: #e2ddd6;
+        --accent: #2d5a3d;
+        --accent-l: #e8f0eb;
+        --warn: #7a4a00;
+        --warn-l: #fdf3e0;
+        --danger: #7a2020;
+        --danger-l: #fdeaea;
+        --border: rgba(26, 24, 20, 0.12);
+        --serif: "DM Serif Display", Georgia, serif;
+        --sans: "DM Sans", system-ui, sans-serif;
+        --mono: "DM Mono", monospace;
+        --r: 6px;
+      }
+
+      html {
+        font-size: 16px;
+      }
+      body {
+        font-family: var(--sans);
+        background: var(--paper);
+        color: var(--ink);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* ── Header ── */
+      header {
+        border-bottom: 1px solid var(--border);
+        padding: 0 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        background: var(--paper);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-family: var(--serif);
+        font-size: 1.15rem;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo-mark {
+        width: 28px;
+        height: 28px;
+        background: var(--ink);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-mark svg {
+        width: 16px;
+        height: 16px;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        background: var(--paper-2);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        padding: 2px 7px;
+        color: var(--ink-3);
+        letter-spacing: 0.04em;
+      }
+
+      /* ── Main layout ── */
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 2rem 6rem;
+      }
+
+      .hero {
+        margin-bottom: 2.5rem;
+      }
+      .hero h1 {
+        font-family: var(--serif);
+        font-size: 2.4rem;
+        font-weight: 400;
+        line-height: 1.2;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+      }
+      .hero h1 em {
+        font-style: italic;
+        color: var(--ink-2);
+      }
+      .hero p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        font-weight: 300;
+        max-width: 520px;
+      }
+
+      /* ── Input area ── */
+      .input-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        overflow: hidden;
+        margin-bottom: 2rem;
+      }
+      .input-card-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--paper-2);
+      }
+      .input-card-header span {
+        font-size: 0.78rem;
+        font-family: var(--mono);
+        color: var(--ink-3);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      textarea {
+        width: 100%;
+        min-height: 200px;
+        padding: 20px;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        color: var(--ink);
+        background: white;
+        border: none;
+        resize: vertical;
+        outline: none;
+      }
+      textarea::placeholder {
+        color: var(--ink-3);
+      }
+      .input-footer {
+        padding: 12px 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--paper-2);
+      }
+      .char-count {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-family: var(--mono);
+      }
+
+      button.primary {
+        font-family: var(--sans);
+        font-size: 0.88rem;
+        font-weight: 500;
+        background: var(--ink);
+        color: var(--paper);
+        border: none;
+        border-radius: var(--r);
+        padding: 10px 24px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.1s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button.primary:hover {
+        background: #333;
+      }
+      button.primary:active {
+        transform: scale(0.98);
+      }
+      button.primary:disabled {
+        background: var(--paper-3);
+        color: var(--ink-3);
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* ── Spinner ── */
+      .spinner {
+        display: none;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Status bar ── */
+      #status-bar {
+        display: none;
+        font-size: 0.82rem;
+        color: var(--ink-2);
+        padding: 10px 0;
+        font-family: var(--mono);
+      }
+      .status-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 8px;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* ── Stats row ── */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 2rem;
+      }
+      .stat-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px 18px;
+      }
+      .stat-card .label {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        color: var(--ink-3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+      }
+      .stat-card .value {
+        font-family: var(--serif);
+        font-size: 2rem;
+        font-weight: 400;
+        line-height: 1;
+      }
+      .stat-card.v .value {
+        color: var(--accent);
+      }
+      .stat-card.a .value {
+        color: var(--warn);
+      }
+      .stat-card.n .value {
+        color: var(--danger);
+      }
+
+      /* ── Results ── */
+      #results {
+        display: none;
+      }
+      .results-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+      }
+      .results-header h2 {
+        font-family: var(--serif);
+        font-size: 1.4rem;
+        font-weight: 400;
+      }
+      .results-header span {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-family: var(--mono);
+      }
+
+      .entry {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        margin-bottom: 10px;
+        overflow: hidden;
+        transition: box-shadow 0.15s;
+      }
+      .entry:hover {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      .entry-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px 20px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .status-pill {
+        flex-shrink: 0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 3px;
+        padding: 3px 8px;
+        margin-top: 2px;
+      }
+      .pill-v {
+        background: var(--accent-l);
+        color: var(--accent);
+      }
+      .pill-a {
+        background: var(--warn-l);
+        color: var(--warn);
+      }
+      .pill-n {
+        background: var(--danger-l);
+        color: var(--danger);
+      }
+      .pill-e {
+        background: var(--paper-2);
+        color: var(--ink-3);
+      }
+
+      .entry-meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .entry-titel {
+        font-weight: 500;
+        font-size: 0.92rem;
+        line-height: 1.4;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .entry-sub {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .konfidenz-bar {
+        flex-shrink: 0;
+        width: 60px;
+        text-align: right;
+      }
+      .konfidenz-bar .pct {
+        font-size: 0.78rem;
+        font-family: var(--mono);
+        color: var(--ink-3);
+        margin-bottom: 4px;
+      }
+      .bar-track {
+        height: 3px;
+        background: var(--paper-2);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 2px;
+      }
+
+      .chevron {
+        flex-shrink: 0;
+        color: var(--ink-3);
+        transition: transform 0.2s;
+        margin-top: 4px;
+      }
+      .entry.open .chevron {
+        transform: rotate(90deg);
+      }
+
+      /* Detail panel */
+      .entry-detail {
+        display: none;
+        border-top: 1px solid var(--border);
+        padding: 16px 20px;
+        background: var(--paper);
+      }
+      .entry.open .entry-detail {
+        display: block;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+      .detail-section h4 {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-3);
+        margin-bottom: 8px;
+      }
+      .detail-field {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-size: 0.82rem;
+      }
+      .detail-field .key {
+        color: var(--ink-3);
+        min-width: 80px;
+        flex-shrink: 0;
+      }
+      .detail-field .val {
+        color: var(--ink);
+        word-break: break-word;
+      }
+
+      .hinweis-box {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 10px 14px;
+        font-size: 0.83rem;
+        color: var(--ink-2);
+        margin-top: 8px;
+      }
+      .abweichungen {
+        margin-top: 8px;
+      }
+      .abweichung-item {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 0.82rem;
+        color: var(--warn);
+        margin-bottom: 4px;
+      }
+      .abweichung-item::before {
+        content: "△";
+        flex-shrink: 0;
+      }
+
+      .api-source {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        background: var(--paper-2);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        padding: 2px 6px;
+        color: var(--ink-3);
+        margin-right: 4px;
+        margin-bottom: 4px;
+      }
+
+      /* ── Error ── */
+      .error-box {
+        background: var(--danger-l);
+        border: 1px solid rgba(122, 32, 32, 0.2);
+        border-radius: var(--r);
+        padding: 14px 18px;
+        font-size: 0.88rem;
+        color: var(--danger);
+        display: none;
+        margin-bottom: 1rem;
+      }
+
+      /* ── Sample text button ── */
+      button.ghost {
+        font-family: var(--sans);
+        font-size: 0.8rem;
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 6px 14px;
+        cursor: pointer;
+        color: var(--ink-2);
+        transition: background 0.15s;
+      }
+      button.ghost:hover {
+        background: var(--paper-2);
+      }
+
+      @media (max-width: 600px) {
+        main {
+          padding: 1.5rem 1rem 4rem;
+        }
+        .stats-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 0 1rem;
+        }
+        .hero h1 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <div class="logo-mark">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M3 2h10v1.5H3V2zm0 3h10v1.5H3V5zm0 3h7v1.5H3V8zm0 3h5v1.5H3V11z"
+              fill="#f7f4ef"
+            />
+          </svg>
+        </div>
+        Literaturprüfer
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <a
+          href="/setup"
+          class="badge"
+          style="text-decoration: none; cursor: pointer; padding: 4px 10px"
+          title="API-Key ändern"
+          >⚙ Einstellungen</a
+        >
+        <span class="badge">v1.0</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Literatur<em>verzeichnis</em><br />automatisch prüfen</h1>
+        <p>
+          Einfach das Literaturverzeichnis aus dem Manuskript kopieren, einfügen
+          und prüfen lassen. Der Agent erkennt halluzinierte Einträge
+          automatisch.
+        </p>
+      </div>
+
+      <div class="input-card">
+        <div class="input-card-header">
+          <span>Literaturverzeichnis</span>
+          <button class="ghost" onclick="loadSample()">Beispiel laden</button>
+        </div>
+        <textarea
+          id="littext"
+          placeholder="Literaturverzeichnis hier einfügen …
+Beispiel:
+Müller, Hans (2021): Wissenschaftliches Schreiben. Berlin: Akademie Verlag.
+Schmidt, A. / Weber, B. (2019): Fachsprache und Textsorte, in: ZfAL 71, S. 45–78."
+        ></textarea>
+        <div class="input-footer">
+          <span class="char-count" id="char-count">0 Zeichen</span>
+          <button class="primary" id="start-btn" onclick="startPruefung()">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              style="flex-shrink: 0"
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="6"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path d="M5 4.5l4 2.5-4 2.5V4.5z" fill="currentColor" />
+            </svg>
+            Prüfung starten
+            <div class="spinner" id="spinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <div id="status-bar">
+        <span class="status-dot"></span
+        ><span id="status-text">Analysiere …</span>
+      </div>
+      <div class="error-box" id="error-box"></div>
+
+      <div id="results">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="label">Gesamt</div>
+            <div class="value" id="stat-gesamt">—</div>
+          </div>
+          <div class="stat-card v">
+            <div class="label">Verifiziert</div>
+            <div class="value" id="stat-v">—</div>
+          </div>
+          <div class="stat-card a">
+            <div class="label">Abweichung</div>
+            <div class="value" id="stat-a">—</div>
+          </div>
+          <div class="stat-card n">
+            <div class="label">Nicht gefunden</div>
+            <div class="value" id="stat-n">—</div>
+          </div>
+        </div>
+
+        <div class="results-header">
+          <h2>Prüfergebnisse</h2>
+          <span id="results-ts"></span>
+        </div>
+        <div id="entries-list"></div>
+      </div>
+    </main>
+
+    <script>
+      const SAMPLE = `Bourdieu, Pierre (1982): Die feinen Unterschiede. Kritik der gesellschaftlichen Urteilskraft. Frankfurt am Main: Suhrkamp.
+Müller, Hans-Peter (2025): Digitale Transformation im Fachverlag. Berlin: De Gruyter. DOI: 10.1515/xyz-9999-halluziniert
+Luhmann, Niklas (1984): Soziale Systeme. Grundriß einer allgemeinen Theorie. Frankfurt am Main: Suhrkamp.
+Weber, Klaus / Schmidt, Anna (2022): KI-generierte Texte im Lektorat, in: Zeitschrift für Verlagswesen, Jg. 14, H. 2, S. 88–112.
+Fiktiver, Autor (2024): Das halluzinierte Fachbuch. Ein Werk das nie existierte. München: Phantasus Verlag.`;
+
+      function loadSample() {
+        document.getElementById("littext").value = SAMPLE;
+        updateCount();
+      }
+
+      document.getElementById("littext").addEventListener("input", updateCount);
+      function updateCount() {
+        const n = document.getElementById("littext").value.length;
+        document.getElementById("char-count").textContent =
+          n.toLocaleString("de") + " Zeichen";
+      }
+
+      function statusMsg(msg) {
+        document.getElementById("status-text").textContent = msg;
+      }
+
+      async function startPruefung() {
+        const text = document.getElementById("littext").value.trim();
+        if (!text) {
+          alert("Bitte Literaturverzeichnis einfügen.");
+          return;
+        }
+
+        const btn = document.getElementById("start-btn");
+        const spinner = document.getElementById("spinner");
+        const statusBar = document.getElementById("status-bar");
+        const errorBox = document.getElementById("error-box");
+        const results = document.getElementById("results");
+
+        btn.disabled = true;
+        spinner.style.display = "block";
+        statusBar.style.display = "block";
+        errorBox.style.display = "none";
+        results.style.display = "none";
+        statusMsg("Literaturverzeichnis wird geparst …");
+
+        try {
+          const resp = await fetch("/api/pruefen", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          const data = await resp.json();
+
+          if (!resp.ok || data.fehler) {
+            throw new Error(data.fehler || `HTTP ${resp.status}`);
+          }
+
+          statusBar.style.display = "none";
+          renderResults(data);
+        } catch (err) {
+          statusBar.style.display = "none";
+          errorBox.textContent = "Fehler: " + err.message;
+          errorBox.style.display = "block";
+        } finally {
+          btn.disabled = false;
+          spinner.style.display = "none";
+        }
+      }
+
+      function renderResults(data) {
+        const { ergebnisse, statistik } = data;
+
+        document.getElementById("stat-gesamt").textContent = statistik.gesamt;
+        document.getElementById("stat-v").textContent = statistik.verifiziert;
+        document.getElementById("stat-a").textContent = statistik.abweichung;
+        document.getElementById("stat-n").textContent =
+          statistik.nicht_gefunden;
+        document.getElementById("results-ts").textContent =
+          new Date().toLocaleTimeString("de");
+
+        const list = document.getElementById("entries-list");
+        list.innerHTML = "";
+
+        ergebnisse.forEach((e, i) => {
+          const status = e.status || "fehler";
+          const pillClass =
+            {
+              verifiziert: "pill-v",
+              abweichung: "pill-a",
+              nicht_gefunden: "pill-n",
+            }[status] || "pill-e";
+          const pillLabel =
+            {
+              verifiziert: "Verifiziert",
+              abweichung: "Abweichung",
+              nicht_gefunden: "Nicht gefunden",
+              fehler: "Fehler",
+            }[status] || status;
+          const konfidenz = Math.round((e.konfidenz || 0) * 100);
+          const barColor =
+            status === "verifiziert"
+              ? "var(--accent)"
+              : status === "abweichung"
+                ? "var(--warn)"
+                : "var(--danger)";
+
+          const apiQuellen = [
+            e.api_ergebnisse?.crossref,
+            e.api_ergebnisse?.openalex,
+            e.api_ergebnisse?.dnb,
+          ]
+            .filter(Boolean)
+            .map((q) => `<span class="api-source">${q.quelle}</span>`)
+            .join("");
+
+          const abweichungenHTML = (e.abweichungen || []).length
+            ? `<div class="abweichungen">${e.abweichungen.map((a) => `<div class="abweichung-item">${escHtml(a)}</div>`).join("")}</div>`
+            : "";
+
+          const gefundenTitel = e.gefundener_titel
+            ? `<div class="detail-field"><span class="key">Gefunden:</span><span class="val">${escHtml(e.gefundener_titel)}</span></div>`
+            : "";
+
+          const div = document.createElement("div");
+          div.className = "entry";
+          div.innerHTML = `
+      <div class="entry-header" onclick="toggleEntry(this)">
+        <span class="status-pill ${pillClass}">${pillLabel}</span>
+        <div class="entry-meta">
+          <div class="entry-titel">${escHtml(e.titel || "(Kein Titel)")}</div>
+          <div class="entry-sub">${escHtml([e.autoren, e.jahr, e.verlag].filter(Boolean).join(" · "))}</div>
+        </div>
+        <div class="konfidenz-bar">
+          <div class="pct">${konfidenz}%</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${konfidenz}%;background:${barColor}"></div></div>
+        </div>
+        <svg class="chevron" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="entry-detail">
+        <div class="detail-grid">
+          <div class="detail-section">
+            <h4>Original</h4>
+            ${field("Autoren", e.autoren)}
+            ${field("Titel", e.titel)}
+            ${field("Jahr", e.jahr)}
+            ${field("Verlag", e.verlag)}
+            ${field("Ort", e.ort)}
+            ${field("DOI", e.doi)}
+            ${field("ISBN", e.isbn)}
+            ${field("Zeitschrift", e.zeitschrift)}
+            ${field("Seiten", e.seiten)}
+          </div>
+          <div class="detail-section">
+            <h4>Datenbankabgleich</h4>
+            <div style="margin-bottom:8px">${apiQuellen}</div>
+            ${gefundenTitel}
+            ${abweichungenHTML}
+            ${e.hinweis ? `<div class="hinweis-box">${escHtml(e.hinweis)}</div>` : ""}
+          </div>
+        </div>
+      </div>`;
+          list.appendChild(div);
+        });
+
+        document.getElementById("results").style.display = "block";
+      }
+
+      function field(label, val) {
+        if (!val) return "";
+        return `<div class="detail-field"><span class="key">${label}</span><span class="val">${escHtml(val)}</span></div>`;
+      }
+
+      function toggleEntry(header) {
+        header.parentElement.classList.toggle("open");
+      }
+
+      function escHtml(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Heartbeat: sagt dem Server alle 5 s, dass dieser Tab noch lebt.
+      // Wenn der Server 15 s nichts mehr hört, beendet er sich.
+      setInterval(() => {
+        fetch("/api/heartbeat", { method: "POST" }).catch(() => {});
+      }, 5000);
+      // Direkt nach dem Laden einen ersten Ping schicken
+      fetch("/api/heartbeat", { method: "POST" }).catch(() => {});
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Nur für den Bau der Desktop-App (siehe README, Abschnitt „Als Desktop-App bauen")
+pyinstaller>=6.0.0
